@@ -1,0 +1,40 @@
+# docker-compose para ejecutar las suites en contenedores reproducibles.
+#
+#   docker compose run --rm smoke
+#   docker compose run --rm regression
+#   docker compose run --rm a11y
+#
+# Los reportes quedan montados en ./reports del host.
+
+services:
+    base: &base
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: horizonte-qa-automation
+        environment:
+            CI: 'true'
+            BASE_URL: ${BASE_URL:-https://www.horizonteempresarial.com.mx}
+        volumes:
+            - ./reports:/app/reports
+            - ./test-results:/app/test-results
+
+    smoke:
+        <<: *base
+        command: ['test:smoke', '--', '--project=chromium']
+
+    regression:
+        <<: *base
+        command: ['test:regression', '--', '--project=chromium']
+
+    a11y:
+        <<: *base
+        command: ['test:a11y', '--', '--project=chromium']
+
+    seo:
+        <<: *base
+        command: ['test:seo', '--', '--project=chromium']
+
+    all:
+        <<: *base
+        command: ['test', '--', '--project=chromium']

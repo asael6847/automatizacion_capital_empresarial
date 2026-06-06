@@ -1,0 +1,26 @@
+# Dependencias
+node_modules/
+
+# Reportes y artefactos generados
+reports/
+test-results/
+playwright-report/
+target/
+*.log
+
+# Evidencia de Playwright
+trace.zip
+**/*-snapshots/**/*.actual.png
+
+# Evidencia de ejecuciones (no versionada)
+evidencias/
+
+# Entorno
+.env
+.env.local
+
+# Sistema operativo / editores
+.DS_Store
+.idea/
+.vscode/
+*.swp

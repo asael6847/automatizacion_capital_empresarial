@@ -1,0 +1,80 @@
+name: Nightly Regression
+
+# Regresión nocturna multi-browser. 06:00 UTC ≈ 00:00 CDMX (UTC-6).
+on:
+    schedule:
+        - cron: '0 6 * * *'
+    workflow_dispatch:
+
+concurrency:
+    group: nightly-regression
+    cancel-in-progress: true
+
+jobs:
+    regression:
+        name: ${{ matrix.project }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 40
+        env:
+            CI: 'true'
+            BASE_URL: https://www.horizonteempresarial.com.mx
+        strategy:
+            fail-fast: false
+            matrix:
+                # Desktop (3 motores) + mobile (2 motores) = matriz browser × dispositivo.
+                project: [chromium, firefox, webkit, mobile-chrome, mobile-safari]
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Install Playwright browsers
+              run: npx playwright install --with-deps
+
+            - name: Regression
+              run: npm run test:regression -- --project=${{ matrix.project }}
+
+            - name: Accessibility
+              run: npm run test:a11y -- --project=${{ matrix.project }}
+
+            - name: SEO / Quality
+              run: npm run test:seo -- --project=${{ matrix.project }}
+
+            # La regresión visual depende del SO/render; se ejecuta solo en chromium
+            # (los baselines se versionan para chromium-linux en CI).
+            - name: Visual regression
+              if: matrix.project == 'chromium'
+              run: npm run test:visual -- --project=chromium
+
+            - name: Upload Serenity report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: serenity-report-${{ matrix.project }}
+                  path: reports/
+                  retention-days: 14
+
+    notify:
+        name: Notify on failure
+        needs: regression
+        if: failure()
+        runs-on: ubuntu-latest
+        steps:
+            - name: Slack notification (webhook simulado)
+              run: |
+                  echo "::warning::La regresión nocturna falló. Enviando alerta a Slack..."
+                  if [ -n "${SLACK_WEBHOOK_URL}" ]; then
+                    curl -s -X POST -H 'Content-type: application/json' \
+                      --data '{"text":"🌙❌ Nightly regression de Horizonte QA falló. Revisa los reportes Serenity en GitHub Actions."}' \
+                      "${SLACK_WEBHOOK_URL}"
+                  else
+                    echo "SLACK_WEBHOOK_URL no configurado; se omite el envío real."
+                  fi
+              env:
+                  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

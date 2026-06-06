@@ -1,0 +1,70 @@
+{
+    "name": "horizonte-qa-automation",
+    "version": "1.0.0",
+    "description": "Framework E2E de QA Automation con Screenplay Pattern (Serenity/JS + Playwright) para Capital Empresarial Horizonte",
+    "type": "module",
+    "private": true,
+    "engines": {
+        "node": ">=18"
+    },
+    "scripts": {
+        "test": "playwright test",
+        "test:smoke": "playwright test tests/smoke",
+        "test:regression": "playwright test tests/regression",
+        "test:a11y": "playwright test tests/accessibility",
+        "test:visual": "playwright test tests/visual",
+        "test:seo": "playwright test tests/seo",
+        "test:all": "playwright test",
+        "test:headed": "playwright test --headed",
+        "test:debug": "PWDEBUG=1 playwright test",
+        "explore": "tsx scripts/explore.ts",
+        "report": "serenity-bdd run --features ./tests --destination ./reports/serenity",
+        "lint": "eslint . --ext .ts",
+        "lint:fix": "eslint . --ext .ts --fix",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "typecheck": "tsc --noEmit",
+        "prepare": "husky || true"
+    },
+    "keywords": [
+        "playwright",
+        "serenity-js",
+        "screenplay-pattern",
+        "qa-automation",
+        "typescript",
+        "e2e"
+    ],
+    "author": "QA Automation Engineer",
+    "license": "MIT",
+    "dependencies": {
+        "@serenity-js/assertions": "^3.32.0",
+        "@serenity-js/console-reporter": "^3.32.0",
+        "@serenity-js/core": "^3.32.0",
+        "@serenity-js/playwright": "^3.32.0",
+        "@serenity-js/playwright-test": "^3.32.0",
+        "@serenity-js/rest": "^3.32.0",
+        "@serenity-js/serenity-bdd": "^3.32.0",
+        "@serenity-js/web": "^3.32.0"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "^4.10.0",
+        "@playwright/test": "^1.49.0",
+        "@types/node": "^22.10.0",
+        "@typescript-eslint/eslint-plugin": "^8.18.0",
+        "@typescript-eslint/parser": "^8.18.0",
+        "eslint": "^8.57.1",
+        "eslint-config-prettier": "^9.1.0",
+        "eslint-plugin-import": "^2.31.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^15.2.11",
+        "prettier": "^3.4.2",
+        "tsx": "^4.19.2",
+        "typescript": "^5.7.2"
+    },
+    "lint-staged": {
+        "*.ts": [
+            "eslint --fix",
+            "prettier --write"
+        ]
+    }
+}

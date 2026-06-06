@@ -1,0 +1,58 @@
+name: PR Smoke
+
+# Smoke en cada PR a main: rápido (<3 min), bloquea el merge si falla.
+on:
+    pull_request:
+        branches: [main]
+    workflow_dispatch:
+
+concurrency:
+    group: pr-smoke-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    smoke:
+        name: Typecheck · Lint · Smoke (chromium)
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        env:
+            CI: 'true'
+            BASE_URL: https://www.horizonteempresarial.com.mx
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Install Playwright browsers
+              run: npx playwright install --with-deps chromium
+
+            - name: Typecheck
+              run: npm run typecheck
+
+            - name: Lint
+              run: npm run lint
+
+            - name: Smoke tests
+              run: npm run test:smoke -- --project=chromium
+
+            - name: Upload Serenity report
+              if: always()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: serenity-report-smoke
+                  path: reports/
+                  retention-days: 7
+
+            - name: Upload Playwright traces
+              if: failure()
+              uses: actions/upload-artifact@v4
+              with:
+                  name: playwright-traces-smoke
+                  path: test-results/
+                  retention-days: 7
